@@ -36,7 +36,26 @@ function authenticate(req, res, next) {
 app.get("/api/symbols", authenticate, (req, res) => {
   res.json({ symbols: Object.keys(SYMBOLS) });
 });
+app.get("/api/test-market", authenticate, async (req, res) => {
+  const results = {};
 
+  for (const symbol of Object.keys(SYMBOLS)) {
+    try {
+      results[symbol] = await fetchPrice(symbol);
+    } catch (error) {
+      results[symbol] = {
+        status: "unavailable",
+        message: error.message
+      };
+    }
+  }
+
+  res.json({
+    app: "NEXORA SIGNALS",
+    marketTest: "complete",
+    results
+  });
+});
 app.get("/api/prices", authenticate, async (req, res) => {
   const symbols = Object.keys(SYMBOLS);
 
