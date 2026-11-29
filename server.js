@@ -4,7 +4,22 @@ const { fetchPrice, SYMBOLS } = require("./market");
 
 const app = express();
 app.use(express.json({ limit: "32kb" }));
+app.use((req, res, next) => {
+  const allowedOrigin = "https://tarzips.github.io";
 
+  res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, x-api-key"
+  );
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 const PORT = process.env.PORT || 10000;
 const API_KEY = process.env.NEXORA_API_KEY;
 
