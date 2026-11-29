@@ -1,5 +1,6 @@
 
 const express = require("express");
+const { fetchPrice, SYMBOLS } = require("./market");
 
 const app = express();
 app.use(express.json({ limit: "32kb" }));
@@ -11,7 +12,8 @@ app.get("/", (req, res) => {
   res.json({
     app: "NEXORA SIGNALS",
     status: "online",
-    version: "1.0.0"
+    version: "1.1.0",
+    marketData: "enabled"
   });
 });
 
@@ -31,18 +33,45 @@ function authenticate(req, res, next) {
   next();
 }
 
-app.get("/api/market", authenticate, (req, res) => {
-  res.json({
-    message: "Market data endpoint ready",
-    symbols: [
-      "XAUUSD",
-      "EURUSD",
-      "GBPUSD",
-      "USDJPY",
-      "BTCUSD",
-      "US30"
-    ]
-  });
+app.get("/api/symbols", authenticate, (req, res) => {
+  res.json({ symbols: Object.keys(SYMBOLS) });
+});
+
+app.get("/api/prices", authenticate, async (req, res) => {
+  const symbols = Object.keys(SYMBOLS);
+
+  const results = await Promise.all(
+    symbols.map(async symbol => {
+      try {
+        return await fetchPrice(symbol);
+      } catch (error) {
+        return {
+          symbol,
+          error: "Price unavailable"
+        };
+      }
+    })
+  );
+
+  res.json({ prices: results });
+});
+
+app.get("/api/prices/:symbol", authenticate, async (req, res) => {
+  const symbol = req.params.symbol.toUpperCase();
+
+  if (!SYMBOLS[symbol]) {
+    return res.status(400).json({ error: "Unsupported symbol" });
+  }
+
+  try {
+    const price = await fetchPrice(symbol);
+    res.json(price);
+  } catch (error) {
+    res.status(502).json({
+      error: "Market data unavailable",
+      symbol
+    });
+  }
 });
 
 app.listen(PORT, "0.0.0.0", () => {
