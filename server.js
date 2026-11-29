@@ -155,3 +155,11 @@ app.get("/api/prices/:symbol", authenticate, async (req, res) => {
 app.listen(PORT, "0.0.0.0", () => {
   console.log("NEXORA SIGNALS v2.0.0 running on port " + PORT);
 });
+app.get("/api/mt5/status", (req, res) => {
+  res.json({
+    connector: "ready",
+    ingestKeyConfigured: Boolean(MT5_KEY),
+    quotesReceived: Object.keys(latestQuotes).length,
+    mode: "read-only"
+  });
+});
