@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXORA Market Test</title>
+</head>
+<body>
+  <h2>NEXORA SIGNALS</h2>
+  <p>Private market connection test</p>
+
+  <input id="apiKey" type="password"
+    placeholder="Enter your NEXORA API key">
+
+  <button onclick="testMarkets()">Test Markets</button>
+
+  <pre id="output">Waiting for test...</pre>
+
+  <script>
+    async function testMarkets() {
+      const key = document.getElementById("apiKey").value;
+      const output = document.getElementById("output");
+
+      if (!key) {
+        output.textContent = "Enter your API key first.";
+        return;
+      }
+
+      output.textContent = "Testing market connections...";
+
+      try {
+        const response = await fetch(
+          "https://nexora-signals-api-2026.onrender.com/api/test-market",
+          {
+            headers: { "x-api-key": key }
+          }
+        );
+
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        output.textContent = "Connection error: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
